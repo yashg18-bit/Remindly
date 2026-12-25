@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Remindly",
+    "slug": "remindly",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#0f172a"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.remindly.app"
+    },
+    "android": {
+      "package": "com.remindly.app"
+    }
+  }
+}
