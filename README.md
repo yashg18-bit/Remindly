@@ -16,3 +16,13 @@ docker compose up -d
 ```
 
 Mailpit UI runs on `http://localhost:8025` for local email testing.
+
+## Mobile App (Expo)
+
+```bash
+cd mobile
+cp .env.example .env
+npm install
+npm start
+```
+
