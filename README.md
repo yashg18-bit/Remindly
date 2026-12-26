@@ -7,6 +7,13 @@ Personal resource and deadline reminder tracker — Spring Boot REST API backend
 - **Backend:** Java 21, Spring Boot 4, Spring Security (JWT + BCrypt), Spring Data JPA, Flyway, PostgreSQL 16
 - **Local infra:** Docker Compose (PostgreSQL + Mailpit)
 - **Mobile:** Expo / React Native / TypeScript (`mobile/`)
+- **Web:** React + Vite + TypeScript (`web/`)
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Reference](docs/API.md)
+- [Local Development Guide](docs/DEVELOPMENT.md)
 
 ## Repository Layout
 
@@ -41,6 +48,17 @@ cp .env.example .env
 - API base URL: `http://localhost:8080/api/v1`
 - Health check: `http://localhost:8080/actuator/health`
 - Mailpit UI: `http://localhost:8025`
+
+### Web App (React + Vite)
+
+```bash
+cd web
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Runs at `http://localhost:5173`.
 
 ### Mobile App (Expo)
 
