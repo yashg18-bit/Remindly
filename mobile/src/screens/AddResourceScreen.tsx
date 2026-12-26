@@ -6,9 +6,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from 'react-native';
 import { createResource } from '../api/resources';
 import { colors, radius, spacing } from '../theme';
+import type { Priority } from '../types/models';
+
+const PRIORITIES: Priority[] = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
 
 interface AddResourceScreenProps {
   onCreated: () => void;
@@ -17,6 +21,7 @@ interface AddResourceScreenProps {
 export function AddResourceScreen({ onCreated }: AddResourceScreenProps) {
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
+  const [priority, setPriority] = useState<Priority>('MEDIUM');
   const [notes, setNotes] = useState('');
   const [deadline, setDeadline] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -27,17 +32,30 @@ export function AddResourceScreen({ onCreated }: AddResourceScreenProps) {
       setError('Title is required');
       return;
     }
+
+    let deadlineIso: string | undefined;
+    if (deadline.trim()) {
+      const parsed = new Date(deadline.trim());
+      if (Number.isNaN(parsed.getTime())) {
+        setError('Deadline must be a valid date (YYYY-MM-DD)');
+        return;
+      }
+      deadlineIso = parsed.toISOString();
+    }
+
     setError(null);
     setSaving(true);
     try {
       await createResource({
         title: title.trim(),
         url: url.trim() || undefined,
+        priority,
         notes: notes.trim() || undefined,
-        deadline: deadline.trim() ? new Date(deadline.trim()).toISOString() : undefined,
+        deadline: deadlineIso,
       });
       setTitle('');
       setUrl('');
+      setPriority('MEDIUM');
       setNotes('');
       setDeadline('');
       onCreated();
@@ -67,6 +85,21 @@ export function AddResourceScreen({ onCreated }: AddResourceScreenProps) {
         autoCapitalize="none"
         keyboardType="url"
       />
+
+      <Text style={styles.label}>Priority</Text>
+      <View style={styles.priorityRow}>
+        {PRIORITIES.map((p) => (
+          <TouchableOpacity
+            key={p}
+            style={[styles.chip, priority === p && styles.chipActive]}
+            onPress={() => setPriority(p)}
+          >
+            <Text style={[styles.chipText, priority === p && styles.chipTextActive]}>
+              {p}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
 
       <Text style={styles.label}>Deadline (YYYY-MM-DD)</Text>
       <TextInput
@@ -123,6 +156,32 @@ const styles = StyleSheet.create({
   notes: {
     minHeight: 90,
     textAlignVertical: 'top',
+  },
+  priorityRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  chip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  chipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  chipText: {
+    fontSize: 12,
+    color: colors.muted,
+    fontWeight: '600',
+  },
+  chipTextActive: {
+    color: '#fff',
   },
   error: {
     color: colors.danger,
