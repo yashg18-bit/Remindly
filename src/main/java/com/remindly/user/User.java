@@ -33,7 +33,7 @@ public class User extends BaseEntity {
         this.email = email;
         this.passwordHash = passwordHash;
         this.fullName = fullName;
-        this.timezone = timezone != null ? timezone : "UTC";
+        this.timezone = (timezone != null && !timezone.isBlank()) ? timezone.trim() : "UTC";
     }
 
     public Long getId() {
