@@ -23,6 +23,10 @@ export function listResources(query: ResourceQuery = {}) {
   return apiRequest<PageResponse<ResourceItem>>(`/resources?${params.toString()}`);
 }
 
+export function getResource(id: number) {
+  return apiRequest<ResourceItem>(`/resources/${id}`);
+}
+
 export function createResource(payload: CreateResourcePayload) {
   return apiRequest<ResourceItem>('/resources', {
     method: 'POST',
@@ -36,9 +40,22 @@ export function toggleFavorite(id: number) {
   });
 }
 
+export function updateResourceStatus(id: number, status: ResourceItem['status']) {
+  return apiRequest<ResourceItem>(`/resources/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
 export function archiveResource(id: number) {
   return apiRequest<ResourceItem>(`/resources/${id}/archive`, {
     method: 'PATCH',
+  });
+}
+
+export function restoreResource(id: number) {
+  return apiRequest<ResourceItem>(`/resources/${id}/restore`, {
+    method: 'POST',
   });
 }
 
