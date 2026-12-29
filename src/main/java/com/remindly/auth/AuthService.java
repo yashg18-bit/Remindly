@@ -53,7 +53,8 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(request.email())
+        String normalizedEmail = request.email().trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid email or password");
@@ -67,8 +68,14 @@ public class AuthService {
         RefreshToken existing = refreshTokenRepository.findByTokenHash(tokenHash)
                 .orElseThrow(() -> new UnauthorizedException("Invalid refresh token"));
 
-        if (existing.isRevoked() || existing.getExpiresAt().isBefore(Instant.now())) {
-            throw new UnauthorizedException("Refresh token expired or revoked");
+        if (existing.isRevoked()) {
+            // Possible replay attack: revoke all active sessions for this user.
+            refreshTokenRepository.revokeAllByUserId(existing.getUser().getId());
+            throw new UnauthorizedException("Refresh token revoked");
+        }
+
+        if (existing.getExpiresAt().isBefore(Instant.now())) {
+            throw new UnauthorizedException("Refresh token expired");
         }
 
         existing.setRevoked(true);

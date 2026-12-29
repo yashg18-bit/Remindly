@@ -19,7 +19,11 @@ public class JwtService {
     private final long accessTokenTtlMinutes;
 
     public JwtService(JwtProperties properties) {
-        this.signingKey = Keys.hmacShaKeyFor(properties.secret().getBytes(StandardCharsets.UTF_8));
+        byte[] secretBytes = properties.secret().getBytes(StandardCharsets.UTF_8);
+        if (secretBytes.length < 32) {
+            throw new IllegalArgumentException("JWT secret must be at least 32 bytes long");
+        }
+        this.signingKey = Keys.hmacShaKeyFor(secretBytes);
         this.accessTokenTtlMinutes = properties.accessTokenTtlMinutes();
     }
 
