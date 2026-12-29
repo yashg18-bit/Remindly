@@ -74,8 +74,16 @@ Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your machine's LAN IP when testing
 ## Tests
 
 ```bash
-./mvnw test -Dtest=GlobalExceptionHandlerTest,JwtServiceTest,AuthServiceTest,UserServiceTest,ResourceServiceTest
+./mvnw test -Dtest='!*ApplicationTests'
 ```
+
+## Docker Build
+
+```bash
+docker build -t remindly-api .
+```
+
+See [docs/API.md](docs/API.md) for the full endpoint reference (Auth, Users, Resources, Categories, Tags, Reminders, Notifications, Dashboard, Search).
 
 ## Implemented Endpoints
 

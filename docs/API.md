@@ -45,6 +45,32 @@ Errors follow RFC 7807 `ProblemDetail` (`status`, `title`, `detail`, and `errors
 - `PUT /tags/{id}` — Rename tag.
 - `DELETE /tags/{id}` — Delete tag (`204`).
 
+## Reminders (`/reminders`)
+
+- `POST /reminders` — Create reminder (`title`, `remindAt`, optional `resourceId`, `description`).
+- `GET /reminders` — List all reminders ordered by `remindAt`.
+- `GET /reminders/upcoming` — Pending reminders in the future.
+- `GET /reminders/overdue` — Pending reminders in the past.
+- `GET /reminders/{id}` — Get reminder details.
+- `PUT /reminders/{id}` — Update reminder.
+- `PATCH /reminders/{id}/complete` — Mark reminder completed.
+- `PATCH /reminders/{id}/snooze` — Snooze reminder (`{ until }`).
+- `PATCH /reminders/{id}/cancel` — Cancel reminder.
+- `DELETE /reminders/{id}` — Delete reminder (`204`).
+
+## Notifications (`/notifications`)
+
+- `GET /notifications` — Paginated notification list.
+- `GET /notifications/unread-count` — `{ count }`.
+- `PATCH /notifications/{id}/read` — Mark one notification read.
+- `PATCH /notifications/read-all` — Mark all notifications read.
+- `DELETE /notifications/{id}` — Delete notification (`204`).
+
+## Dashboard & Search
+
+- `GET /dashboard/overview` — Summary counts and top 5 upcoming reminders.
+- `GET /search?q=...` — Paginated search over active resources.
+
 ## Enums
 
 - `type`: `LINK`, `ARTICLE`, `VIDEO`, `COURSE`, `INTERNSHIP`, `SCHOLARSHIP`, `JOB`, `EVENT`, `DOCUMENT`
