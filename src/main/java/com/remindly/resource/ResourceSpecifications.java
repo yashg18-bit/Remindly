@@ -42,6 +42,10 @@ public final class ResourceSpecifications {
         return (root, query, cb) -> cb.equal(root.get("type"), type);
     }
 
+    public static Specification<Resource> hasCategory(Long categoryId) {
+        return (root, query, cb) -> cb.equal(root.get("categoryId"), categoryId);
+    }
+
     public static Specification<Resource> matchesQuery(String q) {
         String pattern = "%" + q.trim().toLowerCase() + "%";
         return (root, query, cb) -> cb.or(

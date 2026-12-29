@@ -4,6 +4,7 @@ import com.remindly.common.ResourceNotFoundException;
 import com.remindly.domain.ReminderStatus;
 import com.remindly.reminder.dto.ReminderRequest;
 import com.remindly.reminder.dto.ReminderResponse;
+import com.remindly.resource.ResourceRepository;
 import com.remindly.user.User;
 import com.remindly.user.UserRepository;
 import org.springframework.stereotype.Service;
@@ -17,16 +18,23 @@ public class ReminderService {
 
     private final ReminderRepository reminderRepository;
     private final UserRepository userRepository;
+    private final ResourceRepository resourceRepository;
 
-    public ReminderService(ReminderRepository reminderRepository, UserRepository userRepository) {
+    public ReminderService(
+            ReminderRepository reminderRepository,
+            UserRepository userRepository,
+            ResourceRepository resourceRepository
+    ) {
         this.reminderRepository = reminderRepository;
         this.userRepository = userRepository;
+        this.resourceRepository = resourceRepository;
     }
 
     @Transactional
     public ReminderResponse create(Long userId, ReminderRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        validateResourceOwnership(userId, request.resourceId());
         Reminder reminder = new Reminder(
                 user,
                 request.resourceId(),
@@ -71,6 +79,7 @@ public class ReminderService {
     @Transactional
     public ReminderResponse update(Long userId, Long id, ReminderRequest request) {
         Reminder reminder = findOwned(userId, id);
+        validateResourceOwnership(userId, request.resourceId());
         reminder.setResourceId(request.resourceId());
         reminder.setTitle(request.title().trim());
         reminder.setDescription(request.description());
@@ -104,6 +113,12 @@ public class ReminderService {
     @Transactional
     public void delete(Long userId, Long id) {
         reminderRepository.delete(findOwned(userId, id));
+    }
+
+    private void validateResourceOwnership(Long userId, Long resourceId) {
+        if (resourceId != null && resourceRepository.findByIdAndUserId(resourceId, userId).isEmpty()) {
+            throw new ResourceNotFoundException("Resource not found");
+        }
     }
 
     private Reminder findOwned(Long userId, Long id) {

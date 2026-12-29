@@ -27,6 +27,6 @@ public class SearchController {
             @RequestParam String q,
             @PageableDefault(size = 20) Pageable pageable
     ) {
-        return resourceService.list(userId, q, null, null, null, null, false, false, pageable);
+        return resourceService.list(userId, q, null, null, null, null, null, false, false, pageable);
     }
 }

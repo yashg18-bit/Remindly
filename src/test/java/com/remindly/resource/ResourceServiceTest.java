@@ -1,5 +1,6 @@
 package com.remindly.resource;
 
+import com.remindly.category.CategoryRepository;
 import com.remindly.common.ResourceNotFoundException;
 import com.remindly.domain.Priority;
 import com.remindly.domain.ResourceStatus;
@@ -29,6 +30,8 @@ class ResourceServiceTest {
     private ResourceRepository resourceRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private CategoryRepository categoryRepository;
 
     @InjectMocks
     private ResourceService resourceService;

@@ -1,5 +1,6 @@
 package com.remindly.resource;
 
+import com.remindly.category.CategoryRepository;
 import com.remindly.common.PageResponse;
 import com.remindly.common.ResourceNotFoundException;
 import com.remindly.domain.Priority;
@@ -23,16 +24,23 @@ public class ResourceService {
 
     private final ResourceRepository resourceRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ResourceService(ResourceRepository resourceRepository, UserRepository userRepository) {
+    public ResourceService(
+            ResourceRepository resourceRepository,
+            UserRepository userRepository,
+            CategoryRepository categoryRepository
+    ) {
         this.resourceRepository = resourceRepository;
         this.userRepository = userRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     @Transactional
     public ResourceResponse create(Long userId, CreateResourceRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        validateCategoryOwnership(userId, request.categoryId());
 
         Resource resource = new Resource(user, request.title().trim());
         resource.setDescription(request.description());
@@ -54,12 +62,13 @@ public class ResourceService {
             ResourceStatus status,
             Priority priority,
             ResourceType type,
+            Long categoryId,
             Boolean favorite,
             Boolean archived,
             Boolean deleted,
             Pageable pageable
     ) {
-        Specification<Resource> spec = Specification.where(ResourceSpecifications.ownedBy(userId));
+        Specification<Resource> spec = ResourceSpecifications.ownedBy(userId);
         if (Boolean.TRUE.equals(deleted)) {
             spec = spec.and(ResourceSpecifications.deleted());
         } else {
@@ -78,6 +87,9 @@ public class ResourceService {
         if (type != null) {
             spec = spec.and(ResourceSpecifications.hasType(type));
         }
+        if (categoryId != null) {
+            spec = spec.and(ResourceSpecifications.hasCategory(categoryId));
+        }
         if (q != null && !q.isBlank()) {
             spec = spec.and(ResourceSpecifications.matchesQuery(q));
         }
@@ -94,6 +106,8 @@ public class ResourceService {
     @Transactional
     public ResourceResponse update(Long userId, Long id, UpdateResourceRequest request) {
         Resource resource = findOwned(userId, id);
+        validateCategoryOwnership(userId, request.categoryId());
+
         resource.setTitle(request.title().trim());
         resource.setDescription(request.description());
         resource.setUrl(request.url());
@@ -153,6 +167,12 @@ public class ResourceService {
         resource.setDeletedAt(null);
         resource.setArchived(false);
         return ResourceResponse.from(resourceRepository.save(resource));
+    }
+
+    private void validateCategoryOwnership(Long userId, Long categoryId) {
+        if (categoryId != null && categoryRepository.findByIdAndUserId(categoryId, userId).isEmpty()) {
+            throw new ResourceNotFoundException("Category not found");
+        }
     }
 
     private Resource findOwned(Long userId, Long id) {

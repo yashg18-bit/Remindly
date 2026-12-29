@@ -39,12 +39,13 @@ public class ResourceController {
             @RequestParam(required = false) ResourceStatus status,
             @RequestParam(required = false) Priority priority,
             @RequestParam(required = false) ResourceType type,
+            @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Boolean favorite,
             @RequestParam(required = false) Boolean archived,
             @RequestParam(required = false) Boolean deleted,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return resourceService.list(userId, q, status, priority, type, favorite, archived, deleted, pageable);
+        return resourceService.list(userId, q, status, priority, type, categoryId, favorite, archived, deleted, pageable);
     }
 
     @GetMapping("/{id}")
