@@ -1,0 +1,7 @@
+target/
+.git/
+mobile/
+web/
+docs/
+*.md
+.env
