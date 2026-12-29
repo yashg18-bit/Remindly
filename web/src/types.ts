@@ -18,6 +18,13 @@ export type ResourceStatus =
 
 export type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
+export type ReminderStatus =
+  | 'PENDING'
+  | 'SENT'
+  | 'SNOOZED'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
@@ -58,6 +65,36 @@ export interface ResourceItem {
   archived: boolean;
   deletedAt: string | null;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ReminderItem {
+  id: number;
+  resourceId: number | null;
+  title: string;
+  description: string | null;
+  remindAt: string;
+  status: ReminderStatus;
+  snoozedUntil: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationItem {
+  id: number;
+  reminderId: number | null;
+  title: string;
+  message: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface DashboardOverview {
+  totalResources: number;
+  favoriteResources: number;
+  pendingReminders: number;
+  unreadNotifications: number;
+  upcomingReminders: ReminderItem[];
 }
 
 export interface PageResponse<T> {
